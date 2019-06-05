@@ -1,86 +1,169 @@
 import React, { PureComponent } from 'react'
 import PropTypes from 'prop-types'
-import { connect } from 'dva'
-import { Tabs } from 'antd'
 import { router } from 'utils'
-import { stringify } from 'qs'
+import { connect } from 'dva'
+import { Row, Col, Button, Popconfirm } from 'antd'
 import { withI18n } from '@lingui/react'
 import { Page } from 'components'
+import { stringify } from 'qs'
 import List from './components/List'
-
-const { TabPane } = Tabs
-
-const EnumPostStatus = {
-  UNPUBLISH: 1,
-  PUBLISHED: 2,
-}
+import Filter from './components/Filter'
+import Modal from './components/Modal'
 
 @withI18n()
 @connect(({ post, loading }) => ({ post, loading }))
 class Post extends PureComponent {
-  render() {
-    const { post, loading, location, i18n } = this.props
-    const { list, pagination } = post
-    const { query, pathname } = location
+    
+    render() {
+        const { location, dispatch, post, loading, i18n } = this.props
+        const { query, pathname } = location
+        
+        const {
+            list,
+            pagination,
+            currentItem,
+            modalVisible,
+            modalType,
+            selectedRowKeys,
+          } = post
 
-    const listProps = {
-      pagination,
-      dataSource: list,
-      loading: loading.effects['post/query'],
-      onChange(page) {
-        router.push({
-          pathname,
-          search: stringify({
-            ...query,
-            page: page.current,
-            pageSize: page.pageSize,
-          }),
-        })
-      },
-    }
-
-    const handleTabClick = key => {
-      router.push({
-        pathname,
-        search: stringify({
-          status: key,
-        }),
-      })
-    }
-
-    return (
-      <Page inner>
-        <Tabs
-          activeKey={
-            query.status === String(EnumPostStatus.UNPUBLISH)
-              ? String(EnumPostStatus.UNPUBLISH)
-              : String(EnumPostStatus.PUBLISHED)
+        const listProps = {
+            dataSource: list,
+            loading: loading.effects['post/query'],
+            pagination,
+            onChange(page) {
+                handleRefresh({
+                    page: page.current,
+                    pageSize: page.pageSize,
+                })
+            },
+            onDeleteItem(id) {
+                dispatch({
+                type: 'post/delete',
+                payload: id,
+                }).then(() => {
+                handleRefresh({
+                    page:
+                    list.length === 1 && pagination.current > 1
+                        ? pagination.current - 1
+                        : pagination.current,
+                })
+                })
+            },
+            onEditItem(item) {
+                dispatch({
+                type: 'post/showModal',
+                payload: {
+                    modalType: 'update',
+                    currentItem: item,
+                },
+                })
+            },
+            rowSelection: {
+                selectedRowKeys,
+                onChange: keys => {
+                dispatch({
+                    type: 'post/updateState',
+                    payload: {
+                    selectedRowKeys: keys,
+                    },
+                })
+                },
+            },
+        }
+        const handleRefresh = newQuery => {
+            router.push({
+              pathname,
+              search: stringify(
+                {
+                  ...query,
+                  ...newQuery,
+                },
+                { arrayFormat: 'repeat' }
+              ),
+            })
           }
-          onTabClick={handleTabClick}
-        >
-          <TabPane
-            tab={i18n.t`Publised`}
-            key={String(EnumPostStatus.PUBLISHED)}
-          >
-            <List {...listProps} />
-          </TabPane>
-          <TabPane
-            tab={i18n.t`Unpublished`}
-            key={String(EnumPostStatus.UNPUBLISH)}
-          >
-            <List {...listProps} />
-          </TabPane>
-        </Tabs>
-      </Page>
-    )
-  }
+          const filterProps = {
+            filter: {
+              ...query,
+            },
+            onFilterChange(value) {
+              handleRefresh({
+                ...value,
+                page: 1,
+              })
+            },
+            onAdd() {
+              dispatch({
+                type: 'user/showModal',
+                payload: {
+                  modalType: 'create',
+                },
+              })
+            },
+          }
+        const modalProps = {
+            item: modalType === 'create' ? {} : currentItem,
+            visible: modalVisible,
+            maskClosable: false,
+            confirmLoading: loading.effects[`post/${modalType}`],
+            title: `${
+              modalType === 'create' ? i18n.t`Create Post` : i18n.t`Update Post`
+            }`,
+            centered: true,
+            onOk(data) {
+              dispatch({
+                type: `post/${modalType}`,
+                payload: data,
+              }).then(() => {
+                handleRefresh()
+              })
+            },
+            onCancel() {
+              dispatch({
+                type: 'post/hideModal',
+              })
+            },
+          }
+        const handleDeleteItems = () => {
+            dispatch({
+                type: 'post/multiDelete',
+                payload: {
+                    ids: selectedRowKeys,
+                },
+            })
+        }
+        return (
+            <Page inner>
+                <Filter {...filterProps} />
+                {selectedRowKeys.length > 0 && (
+                    <Row style={{ marginBottom: 24, textAlign: 'right', fontSize: 13 }}>
+                        <Col>
+                        {`Selected ${selectedRowKeys.length} items `}
+                        <Popconfirm
+                            title="Are you sure delete these items?"
+                            placement="left"
+                            onConfirm={handleDeleteItems}
+                        >
+                            <Button type="primary" style={{ marginLeft: 8 }}>
+                            Remove
+                            </Button>
+                        </Popconfirm>
+                        </Col>
+                    </Row>
+                    )}
+                    <List {...listProps} />
+                {modalVisible && <Modal {...modalProps} />}
+            </Page>
+        )
+    }
 }
 
 Post.propTypes = {
-  post: PropTypes.object,
-  loading: PropTypes.object,
-  location: PropTypes.object,
-  dispatch: PropTypes.func,
+    post: PropTypes.object,
+    location: PropTypes.object,
+    dispatch: PropTypes.func,
+    loading: PropTypes.object,
 }
 
 export default Post

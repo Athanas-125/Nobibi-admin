@@ -103,7 +103,7 @@ class UserModal extends PureComponent {
                 },
               ],
             })(
-              <Select style={{ width: 120 }}>
+              <Select>
                 <Option value='USER'>
                   <Trans>USER</Trans>
                 </Option>
@@ -122,7 +122,7 @@ class UserModal extends PureComponent {
                 },
               ],
             })(
-              <Radio.Group >
+              <Radio.Group style={{width: 150}}>
                 <Radio value={'ENABLE'}>开启</Radio>
                 <Radio value={'CLOSE'}>关闭</Radio>
               </Radio.Group>
