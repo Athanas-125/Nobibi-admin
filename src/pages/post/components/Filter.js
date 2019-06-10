@@ -78,9 +78,9 @@ class Filter extends Component {
   }
 
   render() {
-    const { onAdd, filter, form, i18n } = this.props
+    const { onAdd, filter, form, i18n, userSelectList } = this.props
     const { getFieldDecorator } = form
-    const { menuName, menuLevel } = filter
+    const { topicTitle, userCode } = filter
 
     let initialCreateTime = []
     if (filter.createTime && filter.createTime[0]) {
@@ -93,11 +93,25 @@ class Filter extends Component {
     return (
       <Row gutter={24}>
         <Col {...ColProps} xl={{ span: 4 }} md={{ span: 8 }}>
-          {getFieldDecorator('menuName', { initialValue: menuName || null })(
+          {getFieldDecorator('topicTitle', { initialValue: topicTitle })(
             <Search
-              placeholder={i18n.t`Search Name`}
+              placeholder={i18n.t`Search Post Title`}
               onSearch={this.handleSubmit}
             />
+          )}
+        </Col>
+        <Col {...ColProps} xl={{ span: 4 }} md={{ span: 8 }}>
+          {getFieldDecorator('userCode', { initialValue: userCode })(
+           <Select 
+            style={{width: '200px'}}
+            placeholder={i18n.t`PostAuther`}
+            allowClear>
+            {userSelectList.map(item => (
+              <Option value={item.userCode} key={item._id}>
+                {item.userCode}
+              </Option>
+            ))}
+          </Select>
           )}
         </Col>
         <Col

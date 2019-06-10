@@ -29,14 +29,6 @@ class List extends PureComponent {
     const { onDeleteItem, onEditItem, i18n, ...tableProps } = this.props
 
     const columns = [
-      // {
-      //   title: <Trans>Avatar</Trans>,
-      //   dataIndex: 'avatar',
-      //   key: 'avatar',
-      //   width: 72,
-      //   fixed: 'left',
-      //   render: text => <Avatar style={{ marginLeft: 8 }} src={text} />,
-      // },
       {
         title: <Trans>Name</Trans>,
         dataIndex: 'userCode',
@@ -47,36 +39,10 @@ class List extends PureComponent {
         dataIndex: 'userName',
         key: 'userName'
       },
-      // {
-      //   title: <Trans>NickName</Trans>,
-      //   dataIndex: 'nickName',
-      //   key: 'nickName',
-      // },
-      // {
-      //   title: <Trans>Age</Trans>,
-      //   dataIndex: 'age',
-      //   key: 'age',
-      // },
-      // {
-      //   title: <Trans>Gender</Trans>,
-      //   dataIndex: 'isMale',
-      //   key: 'isMale',
-      //   render: text => <span>{text ? 'Male' : 'Female'}</span>,
-      // },
       {
-        title: <Trans>Phone</Trans>,
-        dataIndex: 'phone'
+        title: <Trans>Email</Trans>,
+        dataIndex: 'email'
       },
-      // {
-      //   title: <Trans>Email</Trans>,
-      //   dataIndex: 'email',
-      //   key: 'email',
-      // },
-      // {
-      //   title: <Trans>Address</Trans>,
-      //   dataIndex: 'address',
-      //   key: 'address',
-      // },
       {
         title: <Trans>CreateTime</Trans>,
         dataIndex: 'createTime',
