@@ -52,7 +52,7 @@ class List extends PureComponent {
         title: <Trans>Status</Trans>,
         dataIndex: 'status',
         key: 'status',
-        render: text => <span>{text === '100'?'开启':'关闭'}</span>
+        render: text => <span>{text === 'ENABLE'?'开启':'关闭'}</span>
       },
       {
         title: <Trans>Roles</Trans>,

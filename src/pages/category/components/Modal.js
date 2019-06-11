@@ -26,7 +26,8 @@ class CategoryModal extends PureComponent {
         return
       }
       const data = {
-        ...getFieldsValue()
+        ...getFieldsValue(),
+        _id: item._id
         // key: item.key,
       }
       onOk(data)
